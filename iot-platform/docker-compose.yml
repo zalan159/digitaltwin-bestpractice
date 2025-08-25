@@ -1,0 +1,97 @@
+version: "3.9"
+
+name: iot-platform
+
+services:
+  emqx:
+    image: emqx/emqx:5.6.1
+    container_name: emqx
+    restart: unless-stopped
+    ports:
+      - "1883:1883"    # MQTT
+      - "8083:8083"    # MQTT over WebSocket
+      - "18083:18083"  # Dashboard
+    environment:
+      # 可在 .env 中覆盖默认的仪表盘账号
+      - EMQX_DASHBOARD__DEFAULT_USERNAME=${EMQX_DASHBOARD__DEFAULT_USERNAME:-admin}
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=${EMQX_DASHBOARD__DEFAULT_PASSWORD:-public}
+    networks:
+      - iot_net
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUX_USERNAME}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUX_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+      - DOCKER_INFLUXDB_INIT_RETENTION=${INFLUX_RETENTION:-30d}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    networks:
+      - iot_net
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - iot_net
+
+  timescaledb:
+    image: timescale/timescaledb:2.15.2-pg16
+    container_name: timescaledb
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${PG_SUPERUSER:-postgres}
+      - POSTGRES_PASSWORD=${PG_SUPERPASS:-postgres}
+      - POSTGRES_DB=${PG_DB:-iot}
+    ports:
+      - "5433:5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+      - ./db/timescale:/docker-entrypoint-initdb.d
+    networks:
+      - iot_net
+
+  ingestor:
+    build:
+      context: ./services/ingestor
+      dockerfile: Dockerfile
+    container_name: ingestor
+    restart: unless-stopped
+    depends_on:
+      - emqx
+      - influxdb
+      - mongodb
+      - timescaledb
+    env_file:
+      - .env
+    networks:
+      - iot_net
+
+networks:
+  iot_net:
+    driver: bridge
+
+volumes:
+  influxdb_data:
+  influxdb_config:
+  mongodb_data:
+  timescaledb_data:
+
+

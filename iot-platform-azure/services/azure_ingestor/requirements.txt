@@ -1,0 +1,7 @@
+azure-eventhub==5.12.2
+azure-identity==1.17.1
+influxdb-client==1.43.0
+pymongo==4.8.0
+orjson==3.10.7
+uvloop==0.20.0; platform_system != 'Windows'
+

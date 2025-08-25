@@ -1,0 +1,33 @@
+# VCS
+.git
+.gitignore
+
+# Environment
+.env
+**/.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+.Python
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.tox/
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# OS files & logs
+.DS_Store
+Thumbs.db
+*.log

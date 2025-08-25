@@ -1,0 +1,8 @@
+paho-mqtt==1.6.1
+influxdb-client==1.43.0
+pymongo==4.8.0
+python-dotenv==1.0.1
+uvloop==0.20.0; platform_system != 'Windows'
+orjson==3.10.7
+psycopg2-binary==2.9.9
+
